@@ -15,7 +15,7 @@ use Closure;
 use Kirby\Content\Content;
 use Kirby\Content\Field;
 use Kirby\Exception\InvalidArgumentException;
-use Kirby\Exception\LogicException;
+use Kirby\Filesystem\F;
 use Kirby\Panel\Assets;
 use Kirby\Toolkit\Collection;
 use Kirby\Toolkit\A;
@@ -45,20 +45,23 @@ class Options extends Collection
         return new static($data);
     }
 
-    private static function optionsFromField(Field $field): array
+    private static function optionsFromField(Field $field): array|null
     {
         $values = $field->yaml();
-        
-        //Get options from blueprints
+
+        // Nothing to render (e.g. untranslated content)
+        if ($values === []) {
+            return [];
+        }
+
+        // Get options stored with the entries (saveOptions: true)
         if (array_key_exists('options', $values[0] ?? [])) {
             return A::map($values, fn($value) => $value['options']);
         }
-        
-        $field_key = $field->key();
-        $blueprint = $field->parent()->blueprint()->field($field_key);
-        return $blueprint['options'] ?? 
-        throw new LogicException("Cannot get options from blueprint in field '{$field_key}'. (use saveOptions: true)");
 
+        // Get options from blueprint or fall back to all types
+        $blueprint = $field->parent()->blueprint()->field($field->key());
+        return $blueprint['options'] ?? null;
     }
 
     /**
@@ -165,7 +168,10 @@ class Options extends Collection
     public function getSvg($name): ?string
     {
         $assets = new Assets();
-        $file   = $assets->icons();
+        // Kirby 6 returns the url of the sprite in `icons()`
+        $file   = method_exists($assets, 'iconsRoot')
+            ? F::read($assets->iconsRoot())
+            : $assets->icons();
         $svg    = new SimpleXMLElement($file);
 
         foreach ($svg->defs->children() as $symbol) {
@@ -196,7 +202,7 @@ class Options extends Collection
 
     }
 
-    public function toArray(Closure $map = null): array
+    public function toArray(Closure|null $map = null): array
     {
         return array_values($this->data);
     }

@@ -10,14 +10,12 @@
       }"
       @sort="save"
     >
-    
       <contact-item
         v-for="(item, index) in items"
         v-bind="$props"
         :key="index"
         :row="item"
         :fields="drawerFields"
-        :onsort="onsort"
         :index="index"
         :more="more"
         :filteredoptions="filteredChoice"
@@ -51,8 +49,11 @@
 <script>
 export default {
   props: {
-    options: Object,
-    value: Array,
+    options: Array,
+    value: {
+      type: Array,
+      default: () => [],
+    },
     label: String,
     max: Number,
     sortable: Boolean,
@@ -61,13 +62,16 @@ export default {
     disabled: Boolean,
     fields: Object,
   },
-  created() {
-    console.log(this.options)
-  },
+  emits: ["input"],
   data() {
     return {
-      items: this.value,
+      items: [...this.value],
     };
+  },
+  watch: {
+    value(value) {
+      this.items = [...value];
+    },
   },
   computed: {
     choice() {
@@ -91,7 +95,7 @@ export default {
       }, {});
     },
     filteredChoice() {
-      const filter = this.value.map((item) => item.type);
+      const filter = this.items.map((item) => item.type);
       return this.choice.filter((option) => !filter.includes(option.value));
     },
     more() {
@@ -103,10 +107,10 @@ export default {
   },
   methods: {
     save() {
-      this.$emit("input", this.items);
+      this.$emit("input", [...this.items]);
     },
     update(i, value) {
-      this.items[i] = value;
+      this.items.splice(i, 1, value);
       this.save();
     },
     remove(i) {
@@ -114,28 +118,27 @@ export default {
       this.save();
     },
     add(index) {
+      if (this.filteredChoice.length === 0) {
+        return;
+      }
+
       index ??= this.prepend ? 0 : this.items.length;
       this.items.splice(index, 0, {
         type: this.filteredChoice[0].value,
       });
       this.save();
     },
-    navigate(item, step) {
-      const index = this.findIndex(item);
-
-      if (this.disabled === true || index === -1) {
+    navigate(index, step) {
+      if (this.disabled === true || !this.items[index + step]) {
         return;
       }
 
-      this.open(this.items[index + step], true);
+      this.open(index + step, true);
     },
-    findIndex(item) {
-      return this.items.findIndex((val) => val._id === item._id);
-    },
-    open(item, replace = false) {
-      const index = this.findIndex(item);
+    open(index, replace = false) {
+      const item = this.items[index];
 
-      if (this.disabled === true || index === -1) {
+      if (this.disabled === true || item === undefined) {
         return false;
       }
 
@@ -157,22 +160,17 @@ export default {
         replace: replace,
         on: {
           input: (value) => {
-            const i = this.findIndex(value);
-
-            // update the prev/next navigation
-            this.$panel.drawer.props.next = this.items[i + 1];
-            this.$panel.drawer.props.prev = this.items[i - 1];
-
-            this.update(i, value);
+            this.update(index, { ...this.items[index], ...value });
           },
           next: () => {
-            this.navigate(item, 1);
+            this.navigate(index, 1);
           },
           prev: () => {
-            this.navigate(item, -1);
+            this.navigate(index, -1);
           },
           remove: () => {
-            this.remove(item);
+            this.remove(index);
+            this.$panel.drawer.close();
           },
         },
       });

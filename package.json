@@ -1,19 +1,21 @@
 {
+    "name": "kirby-contact",
+    "private": true,
     "scripts": {
-        "dev": "npx -y kirbyup src/index.js --watch",
-        "serve": "npx -y kirbyup serve src/index.js",
-        "build": "npx -y kirbyup src/index.js",
+        "dev": "kirbyup src/index.js --watch",
+        "serve": "kirbyup serve src/index.js",
+        "build": "kirbyup src/index.js",
         "lint": "eslint \"src/**/*.{js,vue}\"",
         "lint:fix": "npm run lint -- --fix",
         "format": "prettier --write \"{lib,src}/**/*.{php,js,vue}\" \"index.php\""
     },
     "devDependencies": {
-		"@vitejs/plugin-vue2": "^2.3.1",
 		"eslint": "^9.9.0",
 		"eslint-config-prettier": "^9.1.0",
 		"eslint-plugin-vue": "^9.27.0",
         "@eslint/js": "^9.15.0",
         "@prettier/plugin-php": "^0.17.6",
+        "kirbyup": "^4.0.0-beta.1",
         "prettier": "^2.4.1"
     }
 }

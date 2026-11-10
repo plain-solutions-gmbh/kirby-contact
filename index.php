@@ -14,6 +14,7 @@ use Kirby\Data\Data;
 use Kirby\Filesystem\F;
 
 F::loadClasses([
+    'Plain\Contact\ContactField' => __DIR__ . '/classes/ContactField.php',
     'Plain\Contact\NodeArray' => __DIR__ . '/classes/NodeArray.php',
     'Plain\Contact\Option' => __DIR__ . '/classes/Option.php',
     'Plain\Contact\Options' => __DIR__ . '/classes/Options.php',

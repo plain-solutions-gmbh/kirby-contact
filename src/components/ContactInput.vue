@@ -28,8 +28,8 @@
             :placeholder="placeholder"
             :value="query"
             @input="query = $event"
-            @keydown.escape.native.prevent="escape"
-            @keydown.enter.native.prevent="add"
+            @keydown.escape.prevent="escape"
+            @keydown.enter.prevent="add"
           />
         </div>
       </header>
@@ -40,17 +40,14 @@
           class="k-radio-input k-grid"
           data-variant="choices"
         >
-        <k-dragable>
-
-            <li
+          <li
             v-for="(choice, index) in choices"
             :key="index"
             @click="$emit('input', choice.value)"
-            >
+          >
             <k-tag class="contact-button" v-bind="choice" />
           </li>
-        </k-dragable>
-      </ul>
+        </ul>
 
         <k-button
           v-if="display !== true && filteredOptions.length > display"
