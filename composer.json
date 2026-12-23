@@ -3,14 +3,13 @@
     "description": "☝️ Share buttons - ✌️ Field for easy creating contact links",
     "license": "MIT",
     "type": "kirby-plugin",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "authors": [{
         "name": "Roman Gsponer",
         "email": "kirby@plain-solutions.net"
     }],
     "require": {
-        "getkirby/composer-installer": "^1.2.1",
-        "getplain/kirby-plain-core": "^1.0.0"
+        "getkirby/composer-installer": "^1.2.1"
     },
     "extra": {
         "kirby": {
