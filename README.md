@@ -25,7 +25,7 @@ Composer installs the matching version automatically. For a manual installation,
 **With Composer**
 
 ```bash
-composer require getplain/kirby-contact
+composer require plain/kirby-contact
 ```
 
 ## Contact field
