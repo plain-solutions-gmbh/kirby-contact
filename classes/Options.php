@@ -196,7 +196,7 @@ class Options extends Collection
 
     }
 
-    public function toArray(Closure $map = null): array
+    public function toArray(?Closure $map = null): array
     {
         return array_values($this->data);
     }
